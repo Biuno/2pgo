@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset=utf-8><link rel=stylesheet href=kit.css><style>
+body{width:1080px;height:1920px;display:flex;flex-direction:column;align-items:center}
+.top{margin-top:110px;text-align:center}
+h1{font-size:96px;margin-top:40px}
+.sub{font-size:40px;font-weight:700;opacity:.8;margin-top:20px}
+.phone{margin-top:70px;transform:scale(1.35);transform-origin:top center}
+</style></head><body>
+<div class=top><div style="display:flex;justify-content:center"><div class="logo" style="font-size:46px"><span class="b" style="width:1.6em;height:1.6em;background:#3f8efc">2</span><span class="b" style="width:1.6em;height:1.6em;background:#ff5d73;margin-left:-.45em">p</span><span class="go" style="font-size:1.45em">GO</span></div></div><h1 id=t></h1><div class=sub id=s></div></div>
+<div class=phone><div class=scr><iframe id=f></iframe></div></div>
+<script>const q=new URLSearchParams(location.search);t.innerHTML=q.get('t');s.textContent=q.get('s')||'';f.src=q.get('g')?'../?play='+q.get('g'):'../';</script>
+</body></html>

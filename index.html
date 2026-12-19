@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>2pGO – 2 Player Games Online</title>
+<meta name="description" content="39 free two-player games on one phone: air hockey, pool, sumo, tanks, checkers and more. No download, no sign-up. Or play against the bot.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2pGO">
+<meta property="og:title" content="2pGO – 39 free 2 player games on one phone">
+<meta property="og:description" content="Grab a friend, share one screen. Air hockey, pool, sumo, tanks, checkers and 34 more. No download, no sign-up.">
+<meta property="og:image" content="og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="2pGO – 39 free 2 player games on one phone">
+<meta name="twitter:description" content="Grab a friend, share one screen. No download, no sign-up.">
+<meta name="twitter:image" content="og-image.png">
+<meta name="theme-color" content="#1d2440">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="2pGO">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css?v=43">
+</head>
+<body>
+<span id="safeProbe" aria-hidden="true"></span>
+
+<!-- HOME -->
+<div class="bg-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main id="home" class="screen on">
+  <header class="hdr">
+    <div class="brand" aria-label="2pGO">
+      <svg viewBox="0 0 176 52" class="logo" aria-hidden="true">
+        <defs>
+          <linearGradient id="lgY" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe680"/><stop offset="1" stop-color="#ffb400"/></linearGradient>
+        </defs>
+        <g class="lg-b"><circle cx="24" cy="26" r="21" fill="#3f8efc" stroke="#1b1f2e" stroke-width="4"/><path d="M12 17a12 9 0 0 1 14-6" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/><text x="24" y="36" text-anchor="middle" class="lg-t">2</text></g>
+        <g class="lg-r"><circle cx="56" cy="26" r="21" fill="#ff5d73" stroke="#1b1f2e" stroke-width="4"/><path d="M44 17a12 9 0 0 1 14-6" stroke="#fff" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/><text x="57" y="33" text-anchor="middle" class="lg-t">p</text></g>
+        <g class="lg-go"><path d="M98 17h-9M96 26h-12M94 35h-9" stroke="#1b1f2e" stroke-width="7" stroke-linecap="round"/><path d="M98 17h-9M96 26h-12M94 35h-9" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round"/><text x="137" y="41" text-anchor="middle" class="lg-gotxt">GO</text></g>
+      </svg>
+    </div>
+    <div class="hdr-btns">
+    <div class="mode" id="modeSeg" role="tablist">
+      <span class="mode-thumb"></span>
+      <button data-mode="bot" role="tab" aria-label="1 Player">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+        <span>1P</span>
+      </button>
+      <button data-mode="pvp" role="tab" aria-label="2 Players">
+        <svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><circle cx="16.5" cy="8" r="3.5"/><path d="M1.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M14 14.2c.8-.2 1.6-.2 2.5-.2 3.6 0 6 2.4 6 6"/></svg>
+        <span>2P</span>
+      </button>
+    </div>
+    <button class="icon-btn" id="randomBtn" aria-label="Random game">
+      <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" class="f"/><circle cx="15.5" cy="15.5" r="1.3" class="f"/><circle cx="12" cy="12" r="1.3" class="f"/><circle cx="15.5" cy="8.5" r="1.3" class="f"/><circle cx="8.5" cy="15.5" r="1.3" class="f"/></svg>
+    </button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.5 7.5 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.5 7.5 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.5 7.5 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 1.7-1l2.4 1 2-3.4-2-1.6Z"/></svg>
+    </button>
+    </div>
+  </header>
+
+
+  <button class="tour-card" id="tourBtn">
+    <span class="cup-ic"><svg viewBox="0 0 48 48"><path d="M14 8h20v10a10 10 0 0 1-20 0Z" class="gold"/><path d="M14 11H8v3a7 7 0 0 0 7 7M34 11h6v3a7 7 0 0 1-7 7" class="line"/><path d="M24 28v6" class="line"/><rect x="16" y="34" width="16" height="6" rx="2" class="gold"/></svg></span>
+    <span class="tc-txt"><b>Tournament</b><span>Play a set of games. Most wins takes the cup.</span></span>
+    <svg class="chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+
+  <div class="recent hidden" id="recentWrap">
+    <div class="sec-h">Recently played</div>
+    <div class="recent-row" id="recent"></div>
+  </div>
+
+  <div class="cats" id="cats">
+    <button data-c="all" class="on">All</button>
+    <button data-c="action">Action</button>
+    <button data-c="board">Board</button>
+    <button data-c="party">Party</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <p class="foot-note" id="cupLine"></p>
+  <p class="legal-links"><a href="impressum.html">Impressum</a> · <a href="impressum.html#datenschutz">Datenschutz</a></p>
+</main>
+
+<!-- SETTINGS -->
+<div id="settings" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <h2>Settings</h2>
+    <div class="row">
+      <span>Bot level</span>
+      <div class="seg" id="diffSeg"><button data-d="0">Easy</button><button data-d="1">Normal</button><button data-d="2">Hard</button></div>
+    </div>
+    <div class="row"><span>Sound</span><button class="switch" id="soundSw" aria-label="Sound"><i></i></button></div>
+    <div class="row"><span>Full screen in games</span><button class="switch" id="fsSw" aria-label="Full screen"><i></i></button></div>
+    <div class="row"><span>Scores</span><button class="pill-btn" id="resetCup">Reset</button></div>
+    <div class="row install hidden" id="installRow"><span>Install as app</span><button class="pill-btn solid" id="installBtn">Install</button></div>
+    <p class="hint" id="iosHint"></p>
+    <p class="hint legal"><a href="impressum.html">Impressum / Legal notice</a> · <a href="impressum.html#datenschutz">Privacy</a></p>
+    <button class="done-btn" id="settingsDone">Done</button>
+  </div>
+</div>
+
+<!-- TOURNAMENT SETUP -->
+<div id="tourSheet" class="sheet hidden">
+  <div class="sheet-card">
+    <div class="grab"></div>
+    <h2>New tournament</h2>
+    <div class="row"><span>Length</span><div class="seg" id="tLen"><button data-n="3">Best of 3</button><button data-n="5">5</button><button data-n="7">7</button></div></div>
+    <div class="row"><span>Games</span><div class="seg" id="tMix"><button data-m="all">Mixed</button><button data-m="action">Action</button><button data-m="board">Turn-based</button></div></div>
+    <div class="t-pick" id="tPick"></div>
+    <div class="t-pick-foot"><span class="hint" id="tPickHint">Tap a game to swap it.</span><button class="pill-btn" id="tShuffle">Shuffle</button></div>
+    <button class="done-btn go" id="tStart">Start tournament</button>
+  </div>
+</div>
+
+<!-- TOURNAMENT STANDINGS -->
+<section id="tour" class="screen">
+  <div class="t-wrap">
+    <div class="t-champ hidden" id="tChamp">
+      <svg viewBox="0 0 48 48" class="t-trophy"><path d="M14 8h20v10a10 10 0 0 1-20 0Z" class="gold"/><path d="M14 11H8v3a7 7 0 0 0 7 7M34 11h6v3a7 7 0 0 1-7 7" class="line"/><path d="M24 28v6" class="line"/><rect x="16" y="34" width="16" height="6" rx="2" class="gold"/></svg>
+      <div class="t-champ-txt" id="tChampTxt"></div>
+    </div>
+    <div class="t-title" id="tTitle"></div>
+    <div class="t-score">
+      <div class="t-p p1"><span class="t-n" id="tS1">0</span><span class="t-name" id="tN1">Blue</span></div>
+      <div class="t-vs">:</div>
+      <div class="t-p p2"><span class="t-n" id="tS2">0</span><span class="t-name" id="tN2">Red</span></div>
+    </div>
+    <ol class="t-games" id="tGames"></ol>
+    <button class="m-btn primary" id="tPlay"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg><span id="tPlayTxt">Play</span></button>
+    <button class="t-quit" id="tQuit">End tournament</button>
+  </div>
+  <div class="t-confetti" id="tConfetti"></div>
+</section>
+
+<!-- PLAY -->
+<section id="play" class="screen">
+  <div class="stage" id="stageWrap">
+    <canvas id="stage"></canvas>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <button id="hold" aria-label="Hold for menu">
+      <svg class="ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/></svg>
+      <svg class="glyph" viewBox="0 0 24 24"><rect x="6.5" y="5" width="3.6" height="14" rx="1.6"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.6"/></svg>
+    </button>
+    <div id="holdTip">Hold for menu</div>
+
+    <div id="pause" class="layer hidden">
+      <div class="menu">
+        <div class="menu-title" id="pauseTitle"></div>
+        <button class="m-btn primary" id="resume">
+          <svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>Resume</button>
+        <button class="m-btn" id="restart">
+          <svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 4v5h5"/></svg>Restart</button>
+        <button class="m-btn" id="quit">
+          <svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/></svg>All games</button>
+      </div>
+    </div>
+
+    <div id="over" class="layer hidden">
+      <div class="half h2"><div class="res"></div></div>
+      <div class="mid">
+        <button class="round-btn" id="toMenu" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/></svg></button>
+        <button class="round-btn big hidden" id="tNext" aria-label="Tournament standings" title="Next (Space / Enter)"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>
+        <button class="round-btn big" id="rematch" aria-label="Play again" title="Play again (Space / Enter)"><svg viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.3-5.4"/><path d="M4 4v5h5"/></svg></button>
+      </div>
+      <div class="half h1"><div class="res"></div></div>
+      <div class="key-hint">Space / Enter to play again</div>
+    </div>
+  </div>
+</section>
+
+<script src="js/app.js?v=42"></script>
+<script src="js/phys.js?v=42"></script>
+<script src="js/games/pingpong.js?v=42"></script>
+<script src="js/games/hoops.js?v=42"></script>
+<script src="js/games/airhockey.js?v=42"></script>
+<script src="js/games/pool.js?v=42"></script>
+<script src="js/games/darts.js?v=42"></script>
+<script src="js/games/minigolf.js?v=42"></script>
+<script src="js/games/sumo.js?v=42"></script>
+<script src="js/games/snakes.js?v=42"></script>
+<script src="js/games/penalty.js?v=42"></script>
+<script src="js/games/quicktap.js?v=42"></script>
+<script src="js/games/tug.js?v=42"></script>
+<script src="js/games/tanks.js?v=42"></script>
+<script src="js/games/race.js?v=42"></script>
+<script src="js/games/rps.js?v=42"></script>
+<script src="js/games/mathduel.js?v=42"></script>
+<script src="js/games/tictactoe.js?v=42"></script>
+<script src="js/games/connect4.js?v=42"></script>
+<script src="js/games/gomoku.js?v=42"></script>
+<script src="js/games/reversi.js?v=42"></script>
+<script src="js/games/checkers.js?v=42"></script>
+<script src="js/games/mancala.js?v=42"></script>
+<script src="js/games/dots.js?v=42"></script>
+<script src="js/games/memory.js?v=42"></script>
+<script src="js/games/pong.js?v=42"></script>
+<script src="js/games/stack.js?v=42"></script>
+<script src="js/games/bowling.js?v=42"></script>
+<script src="js/games/colors.js?v=42"></script>
+<script src="js/games/ultimate.js?v=42"></script>
+<script src="js/games/archery.js?v=42"></script>
+<script src="js/games/bricks.js?v=42"></script>
+<script src="js/games/jumprace.js?v=43"></script>
+<script src="js/games/curling.js?v=42"></script>
+<script src="js/games/dice.js?v=42"></script>
+<script src="js/games/morris.js?v=42"></script>
+<script src="js/games/wobble.js?v=42"></script>
+<script src="js/games/slice.js?v=42"></script>
+<script src="js/games/hex.js?v=42"></script>
+<script src="js/games/sky.js?v=42"></script>
+<script src="js/games/flick.js?v=42"></script>
+<script src="js/games/trucks.js?v=42"></script>
+<script src="js/games/paint.js?v=42"></script>
+<script src="js/games/frogs.js?v=42"></script>
+<script src="js/games/thief.js?v=42"></script>
+<script src="js/tour.js?v=42"></script>
+<script>TP.init();</script>
+</body>
+</html>

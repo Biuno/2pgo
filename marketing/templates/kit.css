@@ -1,0 +1,12 @@
+*{box-sizing:border-box;margin:0}
+body{font-family:"SF Pro Rounded",ui-rounded,system-ui,-apple-system,sans-serif;color:#fff;overflow:hidden;
+ background:radial-gradient(60% 70% at 15% 10%,#2f4fa8 0,transparent 70%),radial-gradient(60% 70% at 90% 95%,#7a2f5c 0,transparent 70%),#1d2440}
+.phone{position:relative;border-radius:46px;background:#0d1020;padding:12px;box-shadow:0 0 0 4px #1b1f2e,0 30px 60px rgba(0,0,0,.5)}
+.phone .scr{width:375px;height:812px;border-radius:36px;overflow:hidden;position:relative}
+.phone iframe{width:375px;height:812px;border:0;display:block;pointer-events:none}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900}
+.b{display:inline-grid;place-items:center;border-radius:50%;border:5px solid #1b1f2e;color:#fff;font-weight:900}
+.go{color:#ffc933;-webkit-text-stroke:3px #1b1f2e;paint-order:stroke;font-style:italic;font-weight:900}
+h1{font-weight:900;letter-spacing:-.02em;line-height:1.02}
+.y{color:#ffc933}
+.chip{display:inline-block;background:rgba(255,255,255,.12);border-radius:999px;padding:.35em .8em;font-weight:800;margin:0 .3em .4em 0}
