@@ -2,24 +2,8 @@
 
 Replace `[LINK]` with your real address once the site is hosted.
 
-## 0. The APK check (done 18 Dec 2026)
-
-`2_Player_Games-1.3.6.apk` is **"2 Player Games" by Gamesoup** (package `gamesoup-2playergames`), a Unity app with ads, in-app purchases and Firebase.
-
-**2pGO does not copy it:**
-- No shared files. 2pGO is plain JavaScript that draws everything in code. The APK is a compiled Unity build. None of its images match any 2pGO file.
-- Different icon and logo. Gamesoup's icon shows two hands on a phone playing tic-tac-toe. 2pGO's is the blue/red "2p" bubbles with "GO".
-- About 11 of your 39 games share a *type* with theirs (air hockey, archery, 4 in a row, dots & boxes, golf, memory, ping pong, pool, stack, tic-tac-toe, ultimate tic-tac-toe). Those are classic game types that nobody owns. Your names are generic and your art is your own.
-
-**Two things to fix before you launch:**
-1. **Move the APK out of this folder.** If you upload the folder as it is (Netlify drag-and-drop, GitHub Pages, itch.io zip), you'd be publicly sharing someone else's app. That is a real copyright problem, and it also adds 73 MB. It's not in the offline-cache list, so nothing in the app needs it.
-2. **Keep the name "2pGO" first in app stores.** On the web, "2 Player Games Online" is fine as a plain description. If you ever release on Google Play, though, a title starting with "2 Player Games" sits right next to Gamesoup's app and could be reported as confusing. Use "2pGO: games for two" or similar there.
-
-Also check that you didn't trace any of their in-game screens when you drew your games. I couldn't view their in-game art because it's packed inside the Unity data file.
-
 ## 1. Before you post anywhere
 
-- [ ] Move the APK out of the project folder
 - [ ] Host it: custom domain (e.g. `2pgo.app`/`2pgo.fun`, ~€10/yr) on Netlify, Cloudflare Pages or GitHub Pages
 - [ ] In `index.html`, change `og:image` and `twitter:image` to the full address (`https://yourdomain/og-image.png`). Facebook, WhatsApp and LinkedIn need a full address.
 - [ ] Paste your link into https://www.opengraph.xyz to check the preview card
@@ -89,6 +73,8 @@ Over the holidays, families and friends are in one room with one phone, so lead 
 > [LINK]
 
 ### #E Product Hunt
+- **Product Hunt page:** https://www.producthunt.com/posts/2pgo (draft, editor: https://www.producthunt.com/posts/2pgo/edit)
+- **Video:** https://www.youtube.com/watch?v=-wFecKCaiBg
 - **Name:** 2pGO
 - **Tagline (≤60):** 39 free two-player games on one phone
 - **Description:** Grab a friend and share one screen. Air hockey, pool, sumo, tanks, checkers and 34 more, each player on their own side. No download, no sign-up, no ads. Works offline and installs to your home screen.
