@@ -7,8 +7,8 @@ TP.register({
     const U = TP.util;
     c.fillStyle = '#1b1f4a'; c.fillRect(0, 0, w, h);
     U.disc(c, w / 2, h / 2, w * 0.42, '#c9b8ff', 7);
-    TP.drawCar(c, w * 0.34, h * 0.64, w * 0.17, TP.P1, -0.7, 5, {});
-    TP.drawCar(c, w * 0.68, h * 0.34, w * 0.17, TP.P2, 2.4, 5, { dizzy: true });
+    TP.drawBumperCar(c, w * 0.34, h * 0.64, w * 0.17, TP.P1, -0.7, 5, {});
+    TP.drawBumperCar(c, w * 0.68, h * 0.34, w * 0.17, TP.P2, 2.4, 5, { dizzy: true });
     for (let i = 0; i < 8; i++) { const a = i * 0.8; U.line(c, w * 0.52 + Math.cos(a) * 14, h * 0.48 + Math.sin(a) * 14, w * 0.52 + Math.cos(a) * 28, h * 0.48 + Math.sin(a) * 28, 6, '#ffd23f'); }
   },
   create(api) {
@@ -141,7 +141,7 @@ TP.register({
         if (k <= 0) continue;
         if (o.boost > 0) TP.trailOf(o, 0.2).draw(c, o.x, o.y, o.r * 0.7, '#ffd23f', 0.8);
         c.save(); c.translate(o.x, o.y); c.scale(k, k); c.translate(-o.x, -o.y);
-        TP.drawCar(c, o.x, o.y, o.r * (o.heavy > 0 ? 1.3 : 1), TP.color(p), o.a + (o.fall ? o.fall * 9 : 0), lw, { dizzy: o.hurt > 0 || o.fall > 0 });
+        TP.drawBumperCar(c, o.x, o.y, o.r * (o.heavy > 0 ? 1.3 : 1), TP.color(p), o.a + (o.fall ? o.fall * 9 : 0), lw, { dizzy: o.hurt > 0 || o.fall > 0 });
         c.restore();
         // boost ring recharges around the car
         if (!o.fall) { c.beginPath(); c.arc(o.x, o.y, o.r * 1.45, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - o.cool / 1.8)); c.lineWidth = 3; c.strokeStyle = o.cool ? 'rgba(255,255,255,.5)' : '#fff'; c.stroke(); }
@@ -154,7 +154,7 @@ TP.register({
   },
 });
 
-TP.drawCar = function (c, x, y, r, col, a, lw, o) {
+TP.drawBumperCar = function (c, x, y, r, col, a, lw, o) {
   const U = TP.util;
   c.save(); c.translate(x, y);
   c.save(); c.globalAlpha = 0.3; U.circle(c, 3, r * 0.35, r * 1.1, '#000'); c.restore();

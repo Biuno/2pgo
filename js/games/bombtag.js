@@ -8,7 +8,7 @@ TP.register({
     c.fillStyle = '#4b3b74'; c.fillRect(0, 0, w, h);
     TP.drawBuddy(c, w * 0.32, h * 0.66, w * 0.18, TP.P1, { lw: 5, mood: 'happy', lx: 1 });
     TP.drawBuddy(c, w * 0.7, h * 0.56, w * 0.17, TP.P2, { lw: 5, mood: 'dizzy' });
-    TP.drawBomb(c, w * 0.7, h * 0.26, w * 0.14, 0.3, 6);
+    TP.drawFuseBomb(c, w * 0.7, h * 0.26, w * 0.14, 0.3, 6);
   },
   create(api) {
     const U = TP.util;
@@ -111,7 +111,7 @@ TP.register({
       }
       if (!done) {
         const o = P[holder], beat = 1 + Math.max(0, Math.sin(t * (fuse < 3 ? 22 : 8))) * (fuse < 3 ? 0.22 : 0.08);
-        TP.drawBomb(c, o.x, o.y - a.r * 1.7, a.r * 0.8 * beat, fuse / full, lw);
+        TP.drawFuseBomb(c, o.x, o.y - a.r * 1.7, a.r * 0.8 * beat, fuse / full, lw);
         if (immune > 0 && age > 1) U.ring(c, P[holder === 1 ? 2 : 1].x, P[holder === 1 ? 2 : 1].y, a.r * 1.5, 3, 'rgba(255,255,255,.6)');
       }
       stick.draw(c);
@@ -121,7 +121,7 @@ TP.register({
     return { reset, update, draw, onDown: stick.onDown, onMove: stick.onMove, onUp: stick.onUp, get _s() { return { holder, fuse }; } };
   },
 });
-TP.drawBomb = function (c, x, y, r, left, lw) {
+TP.drawFuseBomb = function (c, x, y, r, left, lw) {
   const U = TP.util;
   U.disc(c, x, y, r, '#2b2f45', lw);
   U.circle(c, x - r * 0.35, y - r * 0.35, r * 0.22, 'rgba(255,255,255,.5)');

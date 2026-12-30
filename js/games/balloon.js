@@ -8,7 +8,7 @@ TP.register({
     c.fillStyle = '#7ad0ff'; c.fillRect(0, 0, w, h);
     TP.drawBalloon(c, w * 0.2, h * 0.3, w * 0.13, TP.P1, 5); TP.drawBalloon(c, w * 0.36, h * 0.18, w * 0.13, TP.P1, 5);
     TP.drawBalloon(c, w * 0.78, h * 0.62, w * 0.12, TP.P2, 5);
-    TP.drawCar(c, w * 0.4, h * 0.68, w * 0.18, TP.P1, -0.5, 5, {});
+    TP.drawBumperCar(c, w * 0.4, h * 0.68, w * 0.18, TP.P1, -0.5, 5, {});
     U.line(c, w * 0.55, h * 0.6, w * 0.7, h * 0.53, 7, '#fff');
   },
   create(api) {
@@ -99,7 +99,7 @@ TP.register({
         if (o.dash) TP.trailOf(o, 0.2).draw(c, o.x, o.y, a.r * 0.7, '#ffffff', 0.8);
         U.line(c, o.x + Math.cos(o.a) * a.r * 0.9, o.y + Math.sin(o.a) * a.r * 0.9, o.x + Math.cos(o.a) * a.r * 1.9, o.y + Math.sin(o.a) * a.r * 1.9, lw * 2.2, TP.INK);
         U.line(c, o.x + Math.cos(o.a) * a.r * 0.9, o.y + Math.sin(o.a) * a.r * 0.9, o.x + Math.cos(o.a) * a.r * 1.9, o.y + Math.sin(o.a) * a.r * 1.9, lw, '#f4f7fb');
-        TP.drawCar(c, o.x, o.y, a.r, col, o.a, lw, { dizzy: o.hurt > 0 });
+        TP.drawBumperCar(c, o.x, o.y, a.r, col, o.a, lw, { dizzy: o.hurt > 0 });
         o.balls.forEach((b, i) => TP.drawBalloon(c, b.x, b.y + Math.sin(t * 3 + i * 2) * 2, a.r * 0.68, col, lw * 0.8));
         c.globalAlpha = 1;
       }
