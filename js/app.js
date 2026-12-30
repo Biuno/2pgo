@@ -224,8 +224,8 @@
   }
 
   const CATS = {
-    board: ['ttt', 'connect4', 'reversi', 'checkers', 'mancala', 'dots', 'memory', 'gomoku', 'ultimate', 'morris', 'hex'],
-    party: ['quicktap', 'tug', 'rps', 'mathduel', 'pool', 'minigolf', 'darts', 'colors', 'bowling', 'dice', 'curling', 'wobble', 'slice', 'flick', 'frogs'],
+    board: ['ttt', 'connect4', 'reversi', 'checkers', 'mancala', 'dots', 'memory', 'gomoku', 'ultimate', 'morris', 'hex', 'flood'],
+    party: ['fishing', 'lumber', 'pizza', 'drums', 'siege', 'quicktap', 'tug', 'rps', 'mathduel', 'pool', 'minigolf', 'darts', 'colors', 'bowling', 'dice', 'curling', 'wobble', 'slice', 'flick', 'frogs', 'oddshade', 'mixmatch'],
   };
   TP.catOf = g => (CATS.board.includes(g.id) ? 'board' : CATS.party.includes(g.id) ? 'party' : 'action');
 
@@ -669,7 +669,7 @@
   }
 
   // menu order: the strongest games first, mixing kinds so the list stays varied
-  const ORDER = ['paint', 'trucks', 'hoops', 'frogs', 'thief', 'archery', 'penalty', 'hockey', 'slice', 'pingpong', 'connect4', 'darts', 'flick', 'sky',
+  const ORDER = ['bombtag', 'firefight', 'balloon', 'siege', 'honey', 'floes', 'sheep', 'pizza', 'diggers', 'sled', 'gravity', 'drums', 'volley', 'snow', 'fishing', 'fencing', 'bumper', 'lumber', 'mixmatch', 'oddshade', 'flood', 'paint', 'trucks', 'hoops', 'frogs', 'thief', 'archery', 'penalty', 'hockey', 'slice', 'pingpong', 'connect4', 'darts', 'flick', 'sky',
     'stack', 'tanks', 'rps', 'minigolf', 'ttt', 'pool', 'sumo', 'wobble', 'race', 'quicktap', 'checkers', 'snakes', 'tug', 'reversi', 'bowling', 'curling',
     'jumprace', 'memory', 'hex', 'bricks', 'pong', 'mathduel', 'dots', 'colors', 'ultimate', 'dice', 'gomoku', 'mancala', 'morris'];
   TP.init = function () {
