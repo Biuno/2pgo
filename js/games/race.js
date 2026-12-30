@@ -18,7 +18,7 @@ TP.register({
       const tw = Math.min(W * 0.2, 92);
       const Rm = Math.min(W * 0.5 - tw * 0.5 - 8, H * 0.24);
       const L = Math.max(0, (H - api.inset.t - api.inset.b) / 2 - Rm - tw * 0.5 - 14);
-      return { W, H, cx: W / 2, cy: (api.inset.t + H - api.inset.b) / 2, Rm, L, tw, cr: tw * 0.2 };
+      return { W, H, cx: W / 2, cy: (api.inset.t + H - api.inset.b) / 2, Rm, L, tw, cr: tw * 0.25 };
     };
     /** nearest point on centreline: returns { d (distance from centreline), s (0..1 progress around), x, y, tx, ty (tangent, counter-clockwise on screen) } */
     function near(t, x, y) {
@@ -109,7 +109,7 @@ TP.register({
         }
       }
       // car contact
-      const a = cars[1], b = cars[2], dd = U.dist(a.x, a.y, b.x, b.y), min = t.cr * 2.1;
+      const a = cars[1], b = cars[2], dd = U.dist(a.x, a.y, b.x, b.y), min = t.cr * 2;
       if (dd < min && dd > 0) {
         const ux = (b.x - a.x) / dd, uy = (b.y - a.y) / dd, o = (min - dd) / 2;
         a.x -= ux * o; a.y -= uy * o; b.x += ux * o; b.y += uy * o;
@@ -137,6 +137,31 @@ TP.register({
       // infield decoration
       path(t.Rm - t.tw * 0.5 - lw * 2); c.fillStyle = '#6dbb6a'; c.fill();
       U.fieldScore(c, api, t.cx, t.cy - t.L * 0.3, t.cy + t.L * 0.3, Math.min(W * 0.3, 120), 'rgba(27,31,46,.13)');
+      // infield: pond, trees, grandstand and tyre stacks
+      {
+        const iw = t.Rm - t.tw * 0.5 - lw * 2, now = performance.now() / 1000;
+        c.save(); path(iw); c.clip();
+        for (let y = t.cy - t.L - iw; y < t.cy + t.L + iw; y += 34) { c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(t.cx - iw, y, iw * 2, 17); }
+        c.restore();
+        if (iw > 40) {
+          const py = t.cy + t.L * 0.72;
+          c.beginPath(); c.ellipse(t.cx, py, iw * 0.55, iw * 0.3, 0, 0, 7); U.ink(c, '#59c3e8', lw * 0.8);
+          for (let i = 0; i < 3; i++) { const x = t.cx - iw * 0.3 + i * iw * 0.28, y = py - iw * 0.08 + (i % 2) * iw * 0.14 + Math.sin(now * 2 + i) * 1.5; U.line(c, x - 7, y, x + 7, y, 2.5, 'rgba(255,255,255,.75)'); }
+          for (const [dx, dy, k] of [[-0.5, -0.86, 1], [0.48, -0.7, 0.8], [0.5, 0.34, 0.9], [-0.52, 0.42, 0.75]]) {
+            const x = t.cx + dx * iw, y = t.cy + dy * t.L, r = Math.min(iw * 0.2, 17) * k;
+            U.circle(c, x + 4, y + 6, r, 'rgba(0,0,0,.2)'); U.disc(c, x, y, r, '#3f9b58', lw * 0.7); U.circle(c, x - r * 0.3, y - r * 0.3, r * 0.4, '#63bd74');
+          }
+          // fans on the stand, hopping
+          const sw = iw * 1.1, sy = t.cy - t.L * 0.62;
+          U.box(c, t.cx - sw / 2, sy - 16, sw, 34, 6, '#c9cfde', lw * 0.8);
+          for (let i = 0; i < 6; i++) { const x = t.cx - sw / 2 + (i + 0.5) * sw / 6, hop = Math.abs(Math.sin(now * 5 + i * 1.3)) * 4; TP.drawBuddy(c, x, sy - 2 - hop, sw / 15, ['#3f8efc', '#ff5d73', '#ffd23f'][i % 3], { lw: lw * 0.6, ly: -0.5, mood: 'happy' }); }
+          U.box(c, t.cx - sw / 2, sy + 8, sw, 10, 3, '#8a91a8', lw * 0.6);
+        }
+        for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) for (let i = 0; i < 3; i++) {
+          const x = t.cx + sx * (W / 2 - 14 - (i === 2 ? 0 : i * 17)), y = t.cy + sy * (t.L + t.Rm * 0.93 + (i === 2 ? -17 : 0));
+          U.disc(c, x, y, 9, '#2b2f45', lw * 0.6); U.circle(c, x, y, 3.5, i % 2 ? '#ff5d73' : '#e8ecf6');
+        }
+      }
       // start / finish line (right straight)
       const fy = t.cy + t.L * 0.55 - t.tw * 0.45, fx = t.cx + t.Rm - t.tw / 2, sq = t.tw / 8;
       for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) { c.fillStyle = (i + j) % 2 ? TP.INK : '#fff'; c.fillRect(fx + i * sq, fy - sq + j * sq, sq, sq); }
@@ -168,5 +193,10 @@ TP.drawCar = function (c, x, y, a, p, r, lw) {
   U.box(c, -r * 0.35, -r * 0.55, r * 0.95, r * 1.1, r * 0.35, TP.light(p), lw * 0.7);
   U.box(c, r * 0.2, -r * 0.48, r * 0.38, r * 0.96, r * 0.15, 'rgba(27,31,46,.65)', 0);
   U.circle(c, r * 1.12, -r * 0.42, r * 0.14, '#fff6b0'); U.circle(c, r * 1.12, r * 0.42, r * 0.14, '#fff6b0');
+  // spoiler and a helmeted driver
+  U.box(c, -r * 1.42, -r * 0.82, r * 0.3, r * 1.64, r * 0.1, TP.dark(p), lw * 0.8);
+  U.disc(c, -r * 0.12, 0, r * 0.52, '#fff', lw * 0.8);
+  U.box(c, -r * 0.55, -r * 0.1, r * 0.75, r * 0.2, r * 0.08, TP.color(p), 0);
+  U.circle(c, r * 0.17, -r * 0.19, r * 0.13, TP.INK); U.circle(c, r * 0.17, r * 0.19, r * 0.13, TP.INK);
   c.restore();
 };

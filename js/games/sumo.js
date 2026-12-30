@@ -55,12 +55,12 @@ TP.register({
       const safe = U.dist(ex, ey, d.cx, d.cy) < d.R * 0.92;
       const cxd = d.cx - me.x, cyd = d.cy - me.y, cl = Math.hypot(cxd, cyd) || 1;
       const toCenter = (dx * cxd + dy * cyd) / cl;
-      const tol = [0.5, 0.3, 0.17][api.diff];
+      const tol = [0.45, 0.3, 0.28][api.diff];
       let go = false;
       if (ang < tol && (safe || ol < d.r * 4)) go = true;
       else if (cl > d.R * 0.55 && toCenter > 0.9) go = true;
-      if (api.diff === 0 && Math.random() < 0.04) go = true;
-      if (go) { dash(2); botT = [0.45, 0.25, 0.1][api.diff] + U.rand(0, 0.15); }
+      if (api.diff === 0 && (safe || Math.random() < 0.2) && Math.random() < 0.02) go = true;
+      if (go) { dash(2); botT = [0.5, 0.25, 0.25][api.diff] + U.rand(0, 0.15); }
       else botT = 0.016;
     }
 

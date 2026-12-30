@@ -165,6 +165,6 @@ TP.register({
       c.beginPath(); c.arc(x, y + r * 0.1, r * 0.4, 0.2 * Math.PI, 0.8 * Math.PI); c.lineWidth = r * 0.14; c.strokeStyle = TP.INK; c.lineCap = 'round'; c.stroke();
     }
 
-    return { reset, update, draw, onDown };
+    return { reset, update, draw(c) { draw(c); TP.seats(c, api, turn, endT ? result : null, geo().s / 2 + 34); }, onDown };
   },
 });

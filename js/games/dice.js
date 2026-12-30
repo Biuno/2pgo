@@ -169,11 +169,11 @@ TP.register({
       }
       if (api.round === 0 && phase === 'turn' && !hist.length && !turnTot && !(api.bot && turn === 2)) {
         const fl = api.pvp && turn === 2;
-        U.pill(c, 'ANY 1 = BUST · DOUBLES ×2', W / 2, fl ? g.cy - g.s * 2.8 : g.cy + g.s * 2.8, U.clamp(W * 0.034, 11, 14), 'rgba(0,0,0,.45)', '#fff', fl);
+        U.pill(c, 'ANY 1 = BUST · DOUBLES ×2', W / 2, fl ? g.cy - g.s * 1.6 : g.cy + g.s * 1.6, U.clamp(W * 0.034, 11, 14), 'rgba(0,0,0,.45)', '#fff', fl);
       }
     }
 
-    return { reset, update, draw, onDown, onKey };
+    return { reset, update, draw(c) { draw(c); TP.seats(c, api, turn, winner || null, geo().s * 2.25, { reserve: api.H * 0.12 + 34, x: 0.17 }); }, onDown, onKey };
   },
 });
 

@@ -253,6 +253,6 @@ TP.register({
       }
     }
 
-    return { reset, update, draw, onDown };
+    return { reset, update, draw(c) { draw(c); TP.seats(c, api, turn, endT ? result : null, geo().s / 2 + 16); }, onDown };
   },
 });

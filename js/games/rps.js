@@ -121,6 +121,18 @@ TP.register({
       for (const s of [1, 2]) {
         const flip = s === 2 && api.pvp, isBot = s === 2 && api.bot, dir = s === 1 ? 1 : -1;
         const ty = tokenY(s);
+        // the contender: big in the middle while choosing, at the side once a card is in play
+        {
+          const out = phase === 'reveal' || phase === 'done' ? t > 0.62 : false, won = out && winner === s, lost = out && winner && winner !== s;
+          const choosing = phase === 'pick' && pick[s] === null && !isBot;
+          const br = choosing ? B * 0.72 : B * 0.46, bx = choosing ? W / 2 : W * 0.15, by = choosing ? ty - dir * B * 0.3 : ty + dir * B * 0.75;
+          const hop = won ? Math.abs(Math.sin(tt * 9)) * br * 0.45 : phase === 'shake' ? Math.sin((t % 0.36) / 0.36 * Math.PI) * br * 0.25 : 0;
+          c.save(); c.translate(bx, by); if (flip) c.rotate(Math.PI);
+          c.beginPath(); c.ellipse(0, br * 1.02, br * 0.9, br * 0.24, 0, 0, 7); c.fillStyle = 'rgba(0,0,0,.25)'; c.fill();
+          TP.drawBuddy(c, 0, -hop, br, TP.light(s), { mood: lost ? 'dizzy' : won ? 'happy' : phase === 'shake' ? 'angry' : 'happy', lx: choosing ? Math.sin(tt * 1.7 + s) * 0.8 : 0.5, ly: choosing ? 0.7 : -0.3 });
+          if (won) TP.drawCrown(c, 0, -br * 1.25 - hop, br * 0.4, lw * 0.8);
+          c.restore();
+        }
         // the three choices
         if (phase === 'pick' && pick[s] === null && !isBot) {
           buttons(s).forEach((bt, n) => {
@@ -139,7 +151,7 @@ TP.register({
             U.text(c, NAMES[bt.i], 0, bh * 0.37, U.clamp(bt.r * 0.26, 9, 13), '#fff');
             c.restore();
           });
-          U.otext(c, 'CHOOSE!', W / 2, ty, B * 0.42, '#fff', flip);
+          U.otext(c, 'CHOOSE!', W / 2, ty + dir * B * 0.82, B * 0.4, '#fff', flip);
           continue;
         }
         // token: the chosen card flies into place, then bounces, flips and clashes

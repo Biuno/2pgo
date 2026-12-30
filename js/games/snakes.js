@@ -177,10 +177,12 @@ TP.register({
         // head
         const [hx, hy] = pts[pts.length - 1], [dx, dy] = sk.dir;
         U.circle(c, hx, hy, cs * 1.1, col + '33');
-        c.save(); c.translate(hx, hy); c.rotate(Math.atan2(dy, dx));
+        c.save(); c.translate(hx, hy); c.rotate(Math.atan2(dy, dx)); c.scale(1.6, 1.6);
+        // a flicking tongue
+        if ((t * 2 + k) % 1.4 < 0.35) { U.line(c, cs * 0.55, 0, cs * 0.95, 0, 2, '#ff9ab0'); U.line(c, cs * 0.95, 0, cs * 1.15, -cs * 0.18, 1.6, '#ff9ab0'); U.line(c, cs * 0.95, 0, cs * 1.15, cs * 0.18, 1.6, '#ff9ab0'); }
         c.beginPath(); c.moveTo(cs * 0.62, 0); c.quadraticCurveTo(cs * 0.4, -cs * 0.55, -cs * 0.3, -cs * 0.42); c.lineTo(-cs * 0.3, cs * 0.42); c.quadraticCurveTo(cs * 0.4, cs * 0.55, cs * 0.62, 0); c.closePath();
         U.ink(c, col, lw * 0.7);
-        for (const e of [-1, 1]) { U.disc(c, cs * 0.18, e * cs * 0.2, cs * 0.14, '#fff', lw * 0.4); U.circle(c, cs * 0.23, e * cs * 0.2, cs * 0.07, TP.INK); }
+        for (const e of [-1, 1]) { U.disc(c, cs * 0.14, e * cs * 0.24, cs * 0.21, '#fff', lw * 0.35); U.circle(c, cs * 0.21, e * cs * 0.24, cs * 0.11, TP.INK); }
         c.restore();
       }
       for (const cr of crash) {

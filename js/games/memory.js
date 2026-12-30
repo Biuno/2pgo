@@ -149,6 +149,6 @@ TP.register({
       });
     }
 
-    return { reset, update, draw, onDown };
+    return { reset, update, draw(c) { draw(c); TP.seats(c, api, turn, endT ? result : null, Math.min(api.W * 0.88, api.H * 0.62, 520) / 2 + 12); }, onDown };
   },
 });

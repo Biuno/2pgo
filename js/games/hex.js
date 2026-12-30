@@ -165,7 +165,7 @@ TP.register({
       }
     }
 
-    return { reset, update, draw, onDown, get _s() { return { moves, turn, endT, b }; }, _play(i) { if (turn === 1 && !endT) place(i, 1); } };
+    return { reset, update, draw(c) { draw(c); TP.seats(c, api, turn, winPath ? winPath.p : null, geo().s * (Math.sqrt(3) * 0.75 * (N - 1) + 1.4), { at: [0.22, 0.8] }); }, onDown, get _s() { return { moves, turn, endT, b }; }, _play(i) { if (turn === 1 && !endT) place(i, 1); } };
   },
 });
 

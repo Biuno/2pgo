@@ -130,6 +130,6 @@ TP.register({
     }
 
     let smudge = null;
-    return { reset, update, draw, onDown };
+    return { reset, update, draw(c) { draw(c); TP.seats(c, api, turn, endT ? this_result : null, geo().s / 2 + 34); }, onDown };
   },
 });

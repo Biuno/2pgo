@@ -14,7 +14,7 @@ TP.register({
   create(api) {
     const U = TP.util;
     const pads = { 1: { x: 0, hit: 0 }, 2: { x: 0, hit: 0 } };
-    let ball, serveTo = Math.random() < 0.5 ? 1 : 2, botErr = 0, trail = [];
+    let ball, serveTo = Math.random() < 0.5 ? 1 : 2, botErr = 0, trail = [], rally = 0;
 
     const dims = () => {
       const W = api.W, H = api.H;
@@ -28,7 +28,7 @@ TP.register({
       pads[1].x = pads[2].x = d.W / 2;
       const sp = d.H * 0.55, a = U.rand(-0.45, 0.45), dir = serveTo === 1 ? 1 : -1;
       ball = { x: d.W / 2, y: (d.y1 + d.y2) / 2, vx: Math.sin(a) * sp, vy: Math.cos(a) * sp * dir, sp, squash: 0 };
-      trail = []; botErr = 0;
+      trail = []; botErr = 0; rally = 0;
     }
 
     function predictX(d) {
@@ -46,7 +46,7 @@ TP.register({
       ball.vx = Math.sin(off) * ball.sp;
       ball.vy = Math.cos(off) * ball.sp * (s === 1 ? -1 : 1);
       ball.y = s === 1 ? d.y1 - d.ph / 2 - d.r : d.y2 + d.ph / 2 + d.r;
-      pads[s].hit = 1; ball.squash = 1;
+      pads[s].hit = 1; ball.squash = 1; rally++;
       api.sfx('hit'); api.buzz(8);
       api.burst(ball.x, ball.y + (s === 1 ? d.r : -d.r), '#fff', 7, 0.7, 0.8); api.ripple(ball.x, ball.y, '#fff', d.r * 3);
       if (s === 1) botErr = U.rand(-1, 1) * d.pw * [0.85, 0.5, 0.18][api.diff];
@@ -122,8 +122,9 @@ TP.register({
         const w = d.pw * grow, h = d.ph * (1 + p.hit * 0.3);
         U.box(c, p.x - w / 2 - 6, y - h / 2 - 6, w + 12, h + 12, h / 2 + 6, col + (p.hit > 0.1 ? '66' : '33'), 0);
         U.box(c, p.x - w / 2, y - h / 2, w, h, h / 2, col, lw * 0.8);
-        U.box(c, p.x - w / 2 + h * 0.35, y - h * 0.22, w - h * 0.7, h * 0.22, h * 0.1, 'rgba(255,255,255,.7)', 0);
+        TP.paddleFace(c, p, y, w, h, s, ball);
       }
+      if (rally > 2) { const k = 1 + Math.max(0, ball ? ball.squash : 0) * 0.25, hot = rally > 11 ? '#ff5d73' : rally > 6 ? '#ffd23f' : '#fff'; U.otext(c, `RALLY ${rally}`, W / 2, cy, U.clamp(W * 0.055, 18, 26) * k, hot); }
       if (!ball) return;
       const bc = ball.vy > 0 ? TP.P1 : TP.P2;
       TP.trailOf(ball, 0.18).draw(c, ball.x, ball.y, d.r, bc, 0.7);
@@ -137,3 +138,16 @@ TP.register({
     return { reset, update, draw };
   },
 });
+
+/* a face on a paddle: eyes follow the ball, squint on a hit */
+TP.paddleFace = function (c, p, y, w, h, s, ball) {
+  const U = TP.util, up = s === 1 ? -1 : 1, ey = y + up * h * 0.42, er = h * 0.46;
+  for (const e of [-1, 1]) {
+    const ex = p.x + e * er * 1.25;
+    if (p.hit > 0.35) { U.line(c, ex - er * 0.7, ey - er * 0.35 * e, ex + er * 0.7, ey + er * 0.35 * e, 2.6, TP.INK); continue; }
+    U.disc(c, ex, ey, er, '#fff', 2.2);
+    const dx = ball ? ball.x - ex : 0, dy = ball ? ball.y - ey : up, l = Math.hypot(dx, dy) || 1;
+    U.circle(c, ex + dx / l * er * 0.4, ey + dy / l * er * 0.4, er * 0.48, TP.INK);
+  }
+  for (const e of [-1, 1]) U.circle(c, p.x + e * w * 0.36, y, h * 0.16, 'rgba(255,255,255,.45)');
+};

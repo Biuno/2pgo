@@ -163,14 +163,34 @@ TP.register({
       if (ghost) { c.setLineDash([6, 6]); c.lineWidth = 2; c.strokeStyle = 'rgba(255,255,255,.7)'; c.stroke(); c.setLineDash([]); return; }
       c.fillStyle = col; c.fill(); c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = TP.INK; c.stroke();
     }
-    function drawBody(c, verts, col, lw, cx, cy) {
-      drawPoly(c, verts, col, lw);
-      // soft highlight toward the top
-      c.save(); c.beginPath(); verts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.clip();
-      const g = c.createLinearGradient(0, cy - S() * 1.6, 0, cy + S() * 1.6); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.12)');
-      c.fillStyle = g; c.fillRect(cx - S() * 4, cy - S() * 4, S() * 8, S() * 8); c.restore();
-      // face
-      U.circle(c, cx - S() * 0.22, cy - S() * 0.05, S() * 0.09, TP.INK); U.circle(c, cx + S() * 0.22, cy - S() * 0.05, S() * 0.09, TP.INK);
+    // toy blocks: a pattern per shape, a bevel, and a face that reacts to the wobble
+    function drawBody(c, verts, owner, lw, cx, cy, a, kind, look, mood, id) {
+      const S0 = S(), base = owner === 1 ? { plank: '#3f8efc', square: '#4fc3f7', tall: '#5c6cf0', tri: '#2fb8d6', trap: '#3f8efc', hex: '#6a8dff', wedge: '#37a6e8', gem: '#4fc3f7' } : { plank: '#ff5d73', square: '#ff8a5c', tall: '#f0508f', tri: '#ff7043', trap: '#ff5d73', hex: '#ff7eb0', wedge: '#f5604d', gem: '#ff8a5c' };
+      const path = () => { c.beginPath(); verts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); };
+      path(); c.fillStyle = base[kind]; c.fill();
+      c.save(); path(); c.clip();
+      c.translate(cx, cy); c.rotate(a);
+      c.fillStyle = 'rgba(255,255,255,.17)'; c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = S0 * 0.16; c.lineCap = 'round';
+      if (kind === 'plank' || kind === 'tall') { const along = kind === 'plank'; for (let i = -2; i <= 2; i++) { c.beginPath(); const o = i * S0 * 0.9; if (along) { c.moveTo(o - S0 * 0.3, -S0); c.lineTo(o + S0 * 0.3, S0); } else { c.moveTo(-S0, o - S0 * 0.3); c.lineTo(S0, o + S0 * 0.3); } c.stroke(); } }
+      else if (kind === 'square' || kind === 'hex') { for (const [x, y] of [[-0.65, -0.65], [0.65, -0.65], [-0.65, 0.65], [0.65, 0.65]]) { c.beginPath(); c.arc(x * S0, y * S0, S0 * 0.17, 0, 7); c.fill(); } }
+      else { for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(-S0 * 2, i * S0 * 0.55 + S0 * 0.2); c.lineTo(S0 * 2, i * S0 * 0.55 + S0 * 0.2); c.stroke(); } }
+      c.restore();
+      // bevel: light from above, shade underneath
+      c.save(); path(); c.clip(); c.lineJoin = 'round';
+      path(); c.save(); c.translate(0, S0 * 0.2); c.lineWidth = S0 * 0.22; c.strokeStyle = 'rgba(255,255,255,.45)'; c.stroke(); c.restore();
+      path(); c.save(); c.translate(0, -S0 * 0.2); c.lineWidth = S0 * 0.22; c.strokeStyle = 'rgba(27,31,46,.22)'; c.stroke(); c.restore();
+      c.restore();
+      path(); c.lineJoin = 'round'; c.lineWidth = lw; c.strokeStyle = TP.INK; c.stroke();
+      // the face stays upright so it reads at any angle
+      const t = performance.now() / 1000, blink = (t + id * 1.7) % 3.6 < 0.12, fy = kind === 'tri' ? cy + S0 * 0.1 : cy;
+      for (const e of [-1, 1]) {
+        const ex = cx + e * S0 * 0.27, ey = fy - S0 * 0.1;
+        if (blink) { U.line(c, ex - S0 * 0.14, ey, ex + S0 * 0.14, ey, 2.2, TP.INK); continue; }
+        U.disc(c, ex, ey, S0 * (mood === 'scared' ? 0.23 : 0.19), '#fff', 1.6);
+        U.circle(c, ex + look[0] * S0 * 0.07, ey + look[1] * S0 * 0.07, S0 * (mood === 'scared' ? 0.06 : 0.1), TP.INK);
+      }
+      if (mood === 'scared') U.disc(c, cx, fy + S0 * 0.28, S0 * 0.13, '#3a1f2b', 1.6);
+      else { c.beginPath(); c.arc(cx, fy + S0 * 0.13, S0 * 0.18, 0.25, Math.PI - 0.25); c.lineWidth = 2.4; c.strokeStyle = TP.INK; c.stroke(); }
     }
 
     function draw(c) {
@@ -183,9 +203,17 @@ TP.register({
       const g = c.createLinearGradient(0, 0, 0, H);
       g.addColorStop(0, `hsl(${255 - hgt * 30},${60 + hgt * 10}%,${82 - hgt * 50}%)`); g.addColorStop(1, `hsl(${265 - hgt * 20},70%,${92 - hgt * 40}%)`);
       c.fillStyle = g; c.fillRect(-W, -H, W * 3, H * 3);
+      { const sx = W * 0.19, sy = H * 0.2 + cam * 0.05; U.circle(c, sx, sy, W * 0.12, `rgba(255,236,170,${0.4 - hgt * 0.2})`); U.circle(c, sx, sy, W * 0.07, hgt < 0.4 ? '#ffe27a' : '#f3f0ff'); }
+      for (let i = 0; i < 4; i++) { const t0 = performance.now() / 1000, x = ((i * 173 + t0 * (7 + i * 3)) % (W + 160)) - 80, y = H * (0.12 + i * 0.17) - cam * 0.25; c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(x, y, 34, 12, 0, 0, 7); c.ellipse(x + 18, y - 8, 22, 13, 0, 0, 7); c.ellipse(x - 17, y - 3, 18, 10, 0, 0, 7); c.fill(); }
       for (let i = 0; i < 30; i++) { const x = (i * 131.7) % W, y = ((i * 89.3 + cam * 0.3) % (H * 1.2) + H * 1.2) % (H * 1.2) - H * 0.1; U.circle(c, x, y, i % 4 === 0 ? 2.2 : 1.2, `rgba(255,255,255,${0.25 + hgt * 0.5})`); }
       if (!world) { c.restore(); return; }
       const cy = camY();
+      // two ranges of hills behind the table
+      for (let layer = 0; layer < 2; layer++) {
+        const gy = H * (0.82 + layer * 0.07) - cam * (0.25 + layer * 0.2);
+        c.beginPath(); c.moveTo(-10, H * 2); for (let x = -10; x <= W + 20; x += 20) c.lineTo(x, gy + Math.sin(x * 0.017 + layer * 2.4) * 34 + Math.sin(x * 0.041 + layer) * 12); c.lineTo(W + 20, H * 2); c.closePath();
+        U.ink(c, layer ? '#6fbf73' : '#9bd6a0', lw * 0.8);
+      }
       c.save(); c.translate(0, cy);
       // ground far below + platform pillar
       U.box(c, base.x - base.bw * 0.32, s * 1.4, base.bw * 0.64, H * 2, 0, '#5b5288', lw);
@@ -198,10 +226,11 @@ TP.register({
         c.setLineDash([4, 8]); U.line(c, 0, t, W, t, 1.5, 'rgba(255,255,255,.4)'); c.setLineDash([]);
       }
       for (const b of pieces) {
-        const col = b.owner === 1 ? '#5aa2ff' : '#ff7a8c';
+        const scared = !b.gone && (Math.hypot(b.vx, b.vy) > 14 || Math.abs(b.w) > 0.25 || phase === 'done');
+        const lx = phase === 'aim' && hang ? U.clamp((hang.x - b.x) / 60, -1, 1) : 0;
         c.save();
         if (b.pop) { c.translate(b.x, b.y); c.scale(1 + b.pop * 0.08, 1 - b.pop * 0.06); c.translate(-b.x, -b.y); }
-        drawBody(c, b.wv, col, lw * 0.9, b.x, b.y);
+        drawBody(c, b.wv, b.owner, lw * 0.9, b.x, b.y, b.a, b.kind, [lx, phase === 'aim' ? -0.8 : 0.2], scared ? 'scared' : 'happy', b.id);
         c.restore();
       }
       // hanging piece + drop guide
@@ -209,9 +238,10 @@ TP.register({
         const y = hangY(), ca = Math.cos(hang.a), sa = Math.sin(hang.a);
         const vv = hang.verts.map(([x, yy]) => [hang.x + x * ca - yy * sa, y + x * sa + yy * ca]);
         U.line(c, hang.x, y - s * 2.6, hang.x, y, 2, 'rgba(255,255,255,.6)');
-        U.disc(c, hang.x, y - s * 2.6, s * 0.18, '#fff', lw * 0.5);
+        U.line(c, hang.x, y - s * 9, hang.x, y - s * 2.6, 2, 'rgba(255,255,255,.6)');
+        U.disc(c, hang.x, y - s * 2.6, s * 0.24, '#ffd23f', lw * 0.7);
         c.setLineDash([3, 9]); U.line(c, hang.x, y + s * 1.2, hang.x, t, 2, 'rgba(255,255,255,.45)'); c.setLineDash([]);
-        drawBody(c, vv, turn === 1 ? '#5aa2ff' : '#ff7a8c', lw * 0.9, hang.x, y);
+        drawBody(c, vv, turn, lw * 0.9, hang.x, y, hang.a, hang.sh.k, [0, 1], 'happy', 0);
       }
       c.restore();
       // count

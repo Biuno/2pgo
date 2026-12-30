@@ -205,6 +205,17 @@ TP.register({
         U.pill(c, 'SLIDE · FLICK UP ↑', W / 2, g.foul - g.br * 3.2, U.clamp(W * 0.035, 12, 15), TP.INK);
       }
       c.restore();
+      {
+        const r = Math.min(24, (g.x0 - g.gut) * 0.42);
+        if (r > 10) for (const p of [1, 2]) {
+          const mine = shooter === p, strike = msg && msg.big && msg.t < 1.3 && mine, fl = p === 2 && api.pvp;
+          const hop = strike ? Math.abs(Math.sin(performance.now() / 110)) * r * 0.7 : mine ? Math.abs(Math.sin(performance.now() / 300)) * r * 0.15 : 0;
+          c.save(); c.translate((g.x0 - g.gut) / 2 + (p === 2 ? W - g.x0 + g.gut : 0), p === 1 ? H * 0.74 : H * 0.26); if (fl) c.rotate(Math.PI);
+          c.beginPath(); c.ellipse(0, r * 1.05, r, r * 0.26, 0, 0, 7); c.fillStyle = 'rgba(0,0,0,.3)'; c.fill();
+          TP.drawBuddy(c, 0, -hop, r, TP.color(p), { mood: 'happy', lx: p === 1 ? 0.7 : fl ? 0.7 : -0.7, ly: -0.6 });
+          c.restore();
+        }
+      }
       // scorecards: frames per player at their edge
       const fs = U.clamp(W * 0.033, 11, 14);
       for (const p of [1, 2]) {
@@ -237,6 +248,6 @@ TP.drawPin = function (c, x, y, r, lw, rot) {
   U.circle(c, 0, lw, r, 'rgba(0,0,0,.2)');
   U.disc(c, 0, 0, r, '#fff', lw);
   U.ring(c, 0, 0, r * 0.62, Math.max(1.5, r * 0.22), '#ff5d73');
-  U.circle(c, -r * 0.3, -r * 0.3, r * 0.22, 'rgba(255,255,255,.9)');
+  for (const e of [-1, 1]) { U.circle(c, e * r * 0.3, r * 0.08, r * 0.19, TP.INK); U.circle(c, e * r * 0.3 + r * 0.05, r * 0.03, r * 0.06, '#fff'); }
   c.restore();
 };

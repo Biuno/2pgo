@@ -190,7 +190,12 @@ TP.register({
       if (phase === 'slide' && cur.live && sweep > 0.05) {
         const d = toward(cur.p);
         c.save(); c.globalAlpha = Math.min(1, sweep);
-        for (const k of [-1, 1]) { const bx = cur.x + k * g.rs * 0.7 + Math.sin(performance.now() / 40 + k) * g.rs * 0.6, by = cur.y + d * g.rs * 1.9; U.box(c, bx - g.rs * 0.5, by - g.rs * 0.18, g.rs, g.rs * 0.36, g.rs * 0.15, '#ffd23f', lw * 0.6); }
+        for (const k of [-1, 1]) {
+          const bx = cur.x + k * g.rs * 0.7 + Math.sin(performance.now() / 40 + k) * g.rs * 0.6, by = cur.y + d * g.rs * 1.9, px = cur.x + k * g.rs * 3, py = by + d * g.rs * 0.4;
+          U.line(c, px, py, bx, by, lw * 1.6, TP.INK); U.line(c, px, py, bx, by, lw * 0.7, '#c98a4b');
+          U.box(c, bx - g.rs * 0.5, by - g.rs * 0.18, g.rs, g.rs * 0.36, g.rs * 0.15, '#ffd23f', lw * 0.6);
+          TP.drawBuddy(c, px, py, g.rs * 0.85, TP.color(cur.p), { mood: 'angry', lx: -k * 0.7, ly: -d * 0.5, walk: performance.now() / 90 + k });
+        }
         c.restore();
       }
       // aim line while lining up

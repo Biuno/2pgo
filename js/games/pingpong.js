@@ -212,6 +212,11 @@ TP.register({
       U.box(c, d.x0 - d.tw * 0.06, nY - d.netH * 0.5, d.tw * 1.12, d.netH, d.netH * 0.3, netFlash > 0 ? '#ffd23f' : '#f1f1f1');
       c.strokeStyle = 'rgba(27,31,46,.25)'; c.lineWidth = 1;
       for (let x = d.x0; x < d.x0 + d.tw; x += 6) { c.beginPath(); c.moveTo(x, nY - d.netH * 0.4); c.lineTo(x, nY + d.netH * 0.4); c.stroke(); }
+      for (const s of [2, 1]) {
+        const b = bats[s], dir = s === 1 ? 1 : -1, r = d.R * 0.85, won = ball.serve && server !== s;
+        const y = U.clamp(b.y + dir * d.R * 1.25, api.inset.t + r * 1.3, d.H - api.inset.b - r * 1.3);
+        TP.drawBuddy(c, U.clamp(b.x - d.R * 1.75, r, d.W - r), y, r, TP.color(s), { mood: 'happy', flip: s === 2 && api.pvp, lx: U.clamp((ball.x - b.x) / 120, -1, 1) * (s === 2 && api.pvp ? -1 : 1), ly: -0.6 });
+      }
       drawBat(c, 2, d); drawBat(c, 1, d);
       const scale = 1 + ball.z / (d.H * 0.8);
       if (!ball.serve) TP.trailOf(ball, 0.14).draw(c, ball.x, ball.y - ball.z * 0.8, d.r * scale, '#ffffff', 0.6);

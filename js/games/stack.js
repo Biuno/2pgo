@@ -26,7 +26,7 @@ TP.register({
     const who = () => order[idx];
     function startRun() {
       const l = L();
-      run = { p: who(), blocks: [{ x: l.W / 2 - l.w0 / 2, w: l.w0 }], mv: null, falling: [], perfect: 0, dropT: 0, flash: 0, botErr: null };
+      run = { p: who(), blocks: [{ x: l.W / 2 - l.w0 / 2, w: l.w0 }], mv: null, falling: [], perfect: 0, dust: [], air: null, flash: 0, botErr: null };
       cam = 0; phase = 'card'; cardT = 1.4;
       rotT = api.pvp && who() === 2 ? Math.PI : 0;
       api.setTurn(who());
@@ -41,9 +41,11 @@ TP.register({
     }
 
     function drop() {
-      if (phase !== 'play' || !run.mv) return;
-      const l = L(), top = run.blocks[run.blocks.length - 1], m = run.mv, lvl = run.blocks.length;
-      run.mv = null; run.dropT = 0.12;
+      if (phase !== 'play' || !run.mv || run.air) return;
+      run.air = { m: run.mv, t: 0 }; run.mv = null; api.sfx('dash'); api.buzz(8);
+    }
+    function land(m) {
+      const l = L(), top = run.blocks[run.blocks.length - 1], lvl = run.blocks.length;
       let x0 = Math.max(m.x, top.x), x1 = Math.min(m.x + m.w, top.x + top.w);
       const [sx, sy] = toScreen(m.x + m.w / 2, l.base - lvl * l.bh);
       if (Math.abs(m.x - top.x) < Math.max(3, l.W * 0.014)) {
@@ -61,13 +63,14 @@ TP.register({
       if (m.x + m.w > x1) run.falling.push({ x: x1, w: m.x + m.w - x1, y: l.base - lvl * l.bh, vy: 0, vx: 90, r: 0 });
       if (!run.perfect) api.sfx('place');
       run.blocks.push({ x: x0, w: x1 - x0, pop: 1 });
+      for (let i = 0; i < 10; i++) { const side = i % 2 ? 1 : -1; run.dust.push({ x: (side < 0 ? x0 : x1) + side * U.rand(0, 8), y: l.base - (lvl - 1) * l.bh, vx: side * U.rand(20, 90), t: 0, r: U.rand(4, 9) }); }
       api.burst(sx, sy, blockCol(lvl), 6, 0.5, 0.7);
       // the second builder wins as soon as they pass the first tower
       const t = target();
       if (t !== null && height() > t) { api.sfx('win'); api.burst(sx, sy, '#ffd23f', 24, 1.2); return finishRun(); }
       spawn();
     }
-    function finishRun() { best[run.p] = height(); phase = 'after'; endT = 1.4; run.mv = null; api.setTurn(0); }
+    function finishRun() { best[run.p] = height(); phase = 'after'; endT = 1.4; run.mv = null; run.air = null; api.setTurn(0); }
 
     function blockCol(i) {
       const p = run ? run.p : 1;
@@ -81,7 +84,10 @@ TP.register({
       const l = L();
       rot = U.lerp(rot, rotT, 1 - Math.exp(-9 * dt));
       if (msg) msg.t += dt;
-      run.dropT = Math.max(0, run.dropT - dt); run.flash = Math.max(0, run.flash - dt * 2.5);
+      for (const d of run.dust) { d.t += dt; d.x += d.vx * dt; d.vx *= Math.exp(-4 * dt); }
+      run.dust = run.dust.filter(d => d.t < 0.5);
+      if (run.air) { run.air.t += dt / 0.2; if (run.air.t >= 1) { const m = run.air.m; run.air = null; land(m); } }
+      run.flash = Math.max(0, run.flash - dt * 2.5);
       for (const b of run.blocks) if (b.pop) b.pop = Math.max(0, b.pop - dt * 5);
       for (const f of run.falling) { f.vy += l.H * 2.2 * dt; f.y += f.vy * dt; f.x += f.vx * dt; f.r += f.vx * 0.036 * dt; }
       run.falling = run.falling.filter(f => f.y + cam < l.H * 1.3);
@@ -136,6 +142,17 @@ TP.register({
       c.fillStyle = g; c.fillRect(-W, -H, W * 3, H * 3);
       const t = performance.now() / 1000;
       for (let i = 0; i < 26; i++) { const x = (i * 137.1) % W, y = ((i * 97.7 + cam * (0.2 + (i % 3) * 0.1)) % (H * 1.1)) - H * 0.05; U.circle(c, x, y, i % 5 === 0 ? 2 : 1.1, `rgba(255,255,255,${0.15 + k * 0.6})`); }
+      // sun by day, moon once it is dark
+      const sx = W * 0.8, sy = H * 0.17 + cam * 0.06;
+      if (k < 0.5) { c.save(); c.globalAlpha = 1 - k * 2; U.circle(c, sx, sy, W * 0.13, 'rgba(255,236,150,.35)'); U.circle(c, sx, sy, W * 0.08, '#ffe27a'); c.restore(); }
+      else { c.save(); c.globalAlpha = (k - 0.5) * 2; U.circle(c, sx, sy, W * 0.075, '#f3f0ff'); for (const [dx, dy, r] of [[-0.3, -0.2, 0.22], [0.25, 0.1, 0.16], [-0.05, 0.4, 0.12]]) U.circle(c, sx + dx * W * 0.075, sy + dy * W * 0.075, r * W * 0.075, '#d9d4f2'); c.restore(); }
+      // a hot-air balloon, a plane and a satellite wait at their heights
+      { const y = -l.bh * 9 + l.base + cam * 0.75, x = W * 0.14 + Math.sin(t * 0.5) * 8;
+        if (y > -60 && y < H) { c.beginPath(); c.ellipse(x, y, 20, 24, 0, 0, 7); U.ink(c, '#ff8a5c', lw * 0.6); c.beginPath(); c.ellipse(x, y, 8, 24, 0, 0, 7); c.fillStyle = '#ffd23f'; c.fill(); U.line(c, x - 9, y + 21, x - 5, y + 36, 1.5, TP.INK); U.line(c, x + 9, y + 21, x + 5, y + 36, 1.5, TP.INK); U.box(c, x - 7, y + 35, 14, 10, 2, '#a9713f', lw * 0.5); } }
+      { const y = -l.bh * 20 + l.base + cam * 0.85, x = ((t * 45) % (W + 200)) - 100;
+        if (y > -30 && y < H) { U.line(c, x - 60, y + 2, x - 22, y + 2, 3, 'rgba(255,255,255,.6)'); c.beginPath(); c.ellipse(x, y, 22, 7, 0, 0, 7); U.ink(c, '#fff', lw * 0.6); c.beginPath(); c.moveTo(x - 4, y); c.lineTo(x - 14, y + 15); c.lineTo(x + 6, y + 2); c.closePath(); U.ink(c, TP.color(p), lw * 0.5); c.beginPath(); c.moveTo(x - 16, y - 2); c.lineTo(x - 24, y - 14); c.lineTo(x - 8, y - 4); c.closePath(); U.ink(c, TP.color(p), lw * 0.5); } }
+      { const y = -l.bh * 34 + l.base + cam * 0.9, x = W * 0.8;
+        if (y > -30 && y < H) { c.save(); c.translate(x, y); c.rotate(Math.sin(t) * 0.2 - 0.3); U.box(c, -30, -6, 18, 12, 2, '#4f7fd0', lw * 0.5); U.box(c, 12, -6, 18, 12, 2, '#4f7fd0', lw * 0.5); U.box(c, -10, -10, 20, 20, 5, '#e8ecf6', lw * 0.6); c.restore(); } }
       for (let i = 0; i < 3; i++) {
         const cx = ((i * 211 + t * (12 + i * 5)) % (W + 160)) - 80, cy = H * (0.15 + i * 0.22) + (cam * 0.4) % (H * 0.7);
         c.fillStyle = `rgba(255,255,255,${0.55 * (1 - k)})`; c.beginPath(); c.ellipse(cx, cy, 40, 13, 0, 0, 7); c.ellipse(cx + 20, cy - 9, 24, 13, 0, 0, 7); c.fill();
@@ -153,6 +170,8 @@ TP.register({
         }
       }
       c.save(); c.translate(0, cam);
+      // street trees beside the site
+      for (const [fx, sc] of [[0.07, 1], [0.93, 0.85]]) { const tx = W * fx, ty = l.base + l.bh; U.box(c, tx - 4, ty - 28 * sc, 8, 28 * sc, 2, '#8a5a36', lw * 0.6); for (const [dx, dy, r] of [[-11, -34, 14], [11, -34, 14], [0, -48, 17]]) U.disc(c, tx + dx * sc, ty + dy * sc, r * sc, '#4fb368', lw * 0.7); }
       // ground and a stone podium for the tower
       U.box(c, -lw, l.base + l.bh, W + lw * 2, H, 0, p === 1 ? '#3d4f8f' : '#8f3d55', lw);
       const b0 = run.blocks[0];
@@ -166,7 +185,7 @@ TP.register({
         U.pill(c, `BEAT ${tg}`, W - 50, y - 16, U.clamp(W * 0.032, 11, 13), '#ffd23f', TP.INK);
       }
       for (let i = 0; i < run.blocks.length; i++) {
-        const b = run.blocks[i], y = l.base - i * l.bh + (i === run.blocks.length - 1 ? -run.dropT * l.bh * 1.5 : 0);
+        const b = run.blocks[i], y = l.base - i * l.bh;
         if (y + cam < -l.bh * 2 || y + cam > H + l.bh) continue;
         const pp = b.pop || 0;
         if (i === 0) continue;
@@ -176,14 +195,36 @@ TP.register({
         c.save(); c.translate(f.x + f.w / 2, f.y + l.bh / 2); c.rotate(f.r);
         TP.drawFloor(c, -f.w / 2, -l.bh / 2, f.w, l.bh, blockCol(run.blocks.length), lw * 0.8, l.d, run.blocks.length, k); c.restore();
       }
+      // roof of the tower so far: a railing, an aerial, and the builder watching
+      {
+        const top = run.blocks[run.blocks.length - 1], i = run.blocks.length - 1, ry = l.base - i * l.bh + (i ? -l.d * 0.45 : 0);
+        if (!run.air && phase !== 'play' && i > 0) {
+          U.line(c, top.x + top.w * 0.8, ry, top.x + top.w * 0.8, ry - 24, 2.5, TP.INK); U.circle(c, top.x + top.w * 0.8, ry - 26, 3.5, '#ff5d73');
+        }
+        const r = l.bh * 0.42, bx = i ? top.x + top.w + l.d * 0.6 - r * 0.4 : top.x + top.w + r * 1.6, by = i ? ry - r * 0.9 : l.base + l.bh - r * 1.1;
+        TP.drawBuddy(c, U.clamp(bx, r, W - r), by - (phase === 'after' ? Math.abs(Math.sin(performance.now() / 120)) * 7 : 0), r, TP.color(p), { mood: phase === 'after' && tg !== null && height() <= tg ? 'dizzy' : 'happy', lx: -0.8, ly: -0.6 });
+        const hx = U.clamp(bx, r, W - r), hy = by - r * 0.78 - (phase === 'after' ? Math.abs(Math.sin(performance.now() / 120)) * 7 : 0);
+        c.beginPath(); c.arc(hx, hy, r * 0.72, Math.PI, 0); c.closePath(); U.ink(c, '#ffd23f', lw * 0.6); U.box(c, hx - r, hy - 2, r * 2, 4, 2, '#ffd23f', lw * 0.5);
+      }
+      for (const d of run.dust) U.circle(c, d.x, d.y - d.t * 14, d.r * (1 + d.t * 2), `rgba(255,255,255,${0.7 * (1 - d.t * 2)})`);
+      if (run.air) {
+        const a = run.air, q = a.t * a.t, y = l.base - run.blocks.length * l.bh - (1 - q) * l.bh * 1.7;
+        TP.drawFloor(c, a.m.x, y, a.m.w, l.bh, blockCol(run.blocks.length), lw * 0.8, l.d, run.blocks.length, k, true);
+      }
       if (run.mv) {
-        const m = run.mv, y = l.base - run.blocks.length * l.bh, top = run.blocks[run.blocks.length - 1];
+        const m = run.mv, y = l.base - run.blocks.length * l.bh - l.bh * 1.7, top = run.blocks[run.blocks.length - 1];
         const ox = Math.max(m.x, top.x), ow = Math.min(m.x + m.w, top.x + top.w) - ox;
-        if (ow > 0) { c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(ox, y + l.bh, ow, 3); }
+        if (ow > 0) { c.fillStyle = 'rgba(255,255,255,.3)'; c.fillRect(ox, y + l.bh * 2.7, ow, l.bh * 0.12); }
+        c.setLineDash([3, 8]); for (const ex of [m.x, m.x + m.w]) U.line(c, ex, y + l.bh * 1.1, ex, y + l.bh * 2.6, 1.6, 'rgba(255,255,255,.55)'); c.setLineDash([]);
         // hanging from a crane cable
         const hx = m.x + m.w / 2, hy = y - l.d * 0.55 - l.bh * 0.15, sway = Math.sin(performance.now() / 260) * 2;
         U.line(c, hx - m.w * 0.3, hy, hx + sway, hy - l.bh * 0.9, 1.8, TP.INK); U.line(c, hx + m.w * 0.3, hy, hx + sway, hy - l.bh * 0.9, 1.8, TP.INK);
-        U.line(c, hx + sway, hy - l.bh * 0.9, hx + sway * 3, -cam - 10, 2.5, TP.INK);
+        const jy = hy - l.bh * 2.6;
+        U.line(c, hx + sway, hy - l.bh * 0.9, hx, jy + 8, 2.5, TP.INK);
+        // the jib runs across the screen with a trolley above the block
+        U.box(c, -10, jy - 9, W + 20, 16, 0, '#ffb52e', lw * 0.8);
+        for (let x = -10; x < W; x += 18) { U.line(c, x, jy + 6, x + 9, jy - 8, 2, TP.INK); U.line(c, x + 9, jy - 8, x + 18, jy + 6, 2, TP.INK); }
+        U.box(c, hx - 15, jy + 4, 30, 11, 3, '#3d4266', lw * 0.6); U.disc(c, hx - 8, jy + 15, 4, '#8a91a8', 2); U.disc(c, hx + 8, jy + 15, 4, '#8a91a8', 2);
         U.disc(c, hx + sway, hy - l.bh * 0.95, l.bh * 0.18, '#ffd23f', lw * 0.6);
         TP.drawFloor(c, m.x, y, m.w, l.bh, '#ffd23f', lw * 0.8, l.d, run.blocks.length, k, true);
       }
@@ -203,7 +244,7 @@ TP.register({
       c.restore();
     }
 
-    return { reset, update, draw, onDown, onKey };
+    return { reset, update, draw, onDown, onKey, get _s() { return run; } };
   },
 });
 
@@ -211,6 +252,7 @@ TP.register({
 TP.drawFloor = function (c, x, y, w, h, col, lw, d, seed, night, glow) {
   const U = TP.util;
   TP.drawSlab(c, x, y, w, h, col, lw, d);
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(x + 2, y + h - h * 0.13, Math.max(0, w - 4), h * 0.07);
   const ww = h * 0.38, wh = h * 0.46, gap = h * 0.36, n = Math.floor((w - gap) / (ww + gap));
   if (n < 1) return;
   const x0 = x + (w - (n * ww + (n - 1) * gap)) / 2;
@@ -218,6 +260,8 @@ TP.drawFloor = function (c, x, y, w, h, col, lw, d, seed, night, glow) {
     const r = Math.abs(Math.sin((seed * 31 + i) * 12.9898) * 43758.5453) % 1;
     const lit = glow || r < 0.25 + (night || 0) * 0.5;
     U.box(c, x0 + i * (ww + gap), y + h * 0.3, ww, wh, 2, lit ? '#fff1b8' : 'rgba(30,38,70,.55)', 0);
+    if (seed % 4 === 2) { c.beginPath(); c.moveTo(x0 + i * (ww + gap) - 2, y + h * 0.3); c.lineTo(x0 + i * (ww + gap) + ww + 2, y + h * 0.3); c.lineTo(x0 + i * (ww + gap) + ww / 2, y + h * 0.13); c.closePath(); c.fillStyle = TP.INK; c.fill(); }
+    if (seed % 5 === 3 && i % 2 === 0) { U.box(c, x0 + i * (ww + gap) - 3, y + h * 0.66, ww + 6, h * 0.17, 2, '#e8ecf6', 1.5); U.circle(c, x0 + i * (ww + gap) + 1, y + h * 0.63, h * 0.09, '#4fb368'); U.circle(c, x0 + i * (ww + gap) + ww - 1, y + h * 0.63, h * 0.09, '#4fb368'); }
     if (!lit) { c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(x0 + i * (ww + gap) + 1.5, y + h * 0.33, ww * 0.3, wh * 0.4); }
   }
 };

@@ -150,7 +150,8 @@ TP.register({
         if (p.wide > 0) { c.save(); c.globalAlpha = 0.35 + Math.sin(performance.now() / 90) * 0.15; U.box(c, p.x - w / 2 - 6, y - h / 2 - 6, w + 12, h + 12, h, '#ffd23f', 0); c.restore(); }
         U.box(c, p.x - w / 2, y - h / 2 + lw * 1.3, w, h, h / 2, 'rgba(0,0,0,.3)', 0);
         U.box(c, p.x - w / 2, y - h / 2, w, h, h / 2, TP.color(s));
-        U.box(c, p.x - w / 2 + h * 0.35, y - h * 0.22, w - h * 0.7, h * 0.18, h * 0.1, 'rgba(255,255,255,.45)', 0);
+        const near = balls.reduce((m, b) => (!m || Math.abs(b.y - y) < Math.abs(m.y - y) ? b : m), null);
+        TP.paddleFace(c, p, y, w, h, s, near);
       }
       for (const b of balls) {
         const col = TP.color(b.owner);

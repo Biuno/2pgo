@@ -92,7 +92,13 @@ TP.register({
       for (const it of [...items, ...f.extra].sort((a, b) => a.d - b.d)) {
         const y = sy(it.d), x = it.x * W; if (y < -60 || y > h + 60) continue;
         if (it.type === 'tree') TP.drawPine(c, x, y, s * 1.15, lw);
-        else if (it.type === 'rock') { U.circle(c, x + 4, y + 6, s * 0.8, 'rgba(60,100,150,.25)'); U.disc(c, x, y, s * 0.75, '#9aa2b8', lw); U.circle(c, x - s * 0.2, y - s * 0.3, s * 0.3, '#fff'); }
+        else if (it.type === 'rock') {
+          U.circle(c, x + 4, y + 7, s * 0.85, 'rgba(60,100,150,.25)');
+          const poly = (pts, col) => { c.beginPath(); pts.forEach(([a, b], i) => (i ? c.lineTo(x + a * s, y + b * s) : c.moveTo(x + a * s, y + b * s))); c.closePath(); U.ink(c, col, lw); };
+          poly([[-0.95, 0.55], [-0.78, -0.2], [-0.25, -0.75], [0.4, -0.62], [0.95, 0.1], [0.8, 0.6]], '#7d869f');
+          poly([[-0.78, -0.2], [-0.25, -0.75], [0.4, -0.62], [0.62, -0.28], [0.25, -0.12], [-0.05, -0.34], [-0.4, -0.08]], '#fff');
+          U.line(c, x + s * 0.1, y + s * 0.05, x + s * 0.3, y + s * 0.45, 2, 'rgba(27,31,46,.4)');
+        }
         else if (it.type === 'ramp') { c.beginPath(); c.moveTo(x - s * 1.2, y - s * 0.6); c.lineTo(x + s * 1.2, y - s * 0.6); c.lineTo(x + s, y + s * 0.6); c.lineTo(x - s, y + s * 0.6); c.closePath(); U.ink(c, '#ff9f43', lw); for (let i = 0; i < 2; i++) { const oy = y - s * 0.3 + i * s * 0.45; U.line(c, x - s * 0.5, oy - s * 0.1, x, oy + s * 0.2, 4, '#fff'); U.line(c, x, oy + s * 0.2, x + s * 0.5, oy - s * 0.1, 4, '#fff'); } }
         else if (it.type === 'man') { U.circle(c, x + 4, y + s, s * 0.9, 'rgba(60,100,150,.25)'); U.disc(c, x, y + s * 0.3, s * 0.85, '#fff', lw); U.disc(c, x, y - s * 0.7, s * 0.58, '#fff', lw); for (const e of [-1, 1]) U.circle(c, x + e * s * 0.2, y - s * 0.8, s * 0.09, TP.INK); c.beginPath(); c.moveTo(x, y - s * 0.66); c.lineTo(x + s * 0.55, y - s * 0.5); c.lineTo(x, y - s * 0.46); c.fillStyle = '#ff8a3d'; c.fill(); }
         else if (!f.used.has(it)) { const bob = Math.sin(t * 5 + it.d * 9) * 4; c.save(); c.translate(x, y + bob); c.rotate(Math.sin(t * 3 + it.d) * 0.3); c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? s * 0.4 : s * 0.85; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); U.ink(c, '#ffd23f', lw); c.restore(); }

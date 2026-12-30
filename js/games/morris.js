@@ -202,7 +202,7 @@ TP.register({
       }
     }
 
-    return { reset, update, draw, onDown, get _s() { return { S, turn, removing }; } };
+    return { reset, update, draw(c) { draw(c); TP.seats(c, api, turn, endT ? result : null, geo().s / 2 + 74, { x: 0.14, nomug: true }); }, onDown, get _s() { return { S, turn, removing }; } };
   },
 });
 

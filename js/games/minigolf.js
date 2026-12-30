@@ -264,6 +264,7 @@ TP.register({
         U.disc(c, b.x, b.y, g.r * sc, '#fff', lw * 0.7);
         U.ring(c, b.x, b.y, g.r * sc * 0.62, g.r * sc * 0.32, TP.color(s));
         U.circle(c, b.x - g.r * sc * 0.35, b.y - g.r * sc * 0.4, g.r * sc * 0.22, 'rgba(255,255,255,.9)');
+        { const R = g.r * sc, dx = hx - b.x, dy = hy - b.y, l = Math.hypot(dx, dy) || 1; for (const e of [-1, 1]) { U.disc(c, b.x + e * R * 0.52, b.y - R * 0.25, R * 0.42, '#fff', 1.4); U.circle(c, b.x + e * R * 0.52 + dx / l * R * 0.16, b.y - R * 0.25 + dy / l * R * 0.16, R * 0.2, TP.INK); } }
         if (turn === s && !moving && !endT && !b.in) U.ring(c, b.x, b.y, g.r * (1.8 + Math.sin(performance.now() / 180) * 0.2), lw * 0.7, '#fff');
       }
     }
